@@ -37,6 +37,10 @@ def analyse(t, index):
         return out
 
     hits = index.search(ticket_text(t))
+    mods = {t.get("module"), hits[0][1]["module"]}
+    seen = {d["id"] for _, d in hits}
+    hits += [(s, d) for s, d in index.search(ticket_text(t), k=len(index.docs))
+             if d["type"] == "module_note" and d["module"] in mods and d["id"] not in seen]
     a = call(ANALYSE, _ticket(t) + _sources(hits, "public"))   # never contains developer fixes
 
     found = {d["id"]: (s, d) for s, d in hits}

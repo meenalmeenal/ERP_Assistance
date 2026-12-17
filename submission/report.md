@@ -1,10 +1,10 @@
 ---
-candidate_name: ""
+candidate_name: "Meenal"
 github_repo: ""
-llm_models: []                # provider, model and purpose, e.g. ["OpenAI gpt-x (solutions)"]. Use ["none"] if no LLM is used.
-embedding_model: ""           # e.g. "bge-small-en". Use "none" if none is used.
-retrieval: ""                 # one line, e.g. "BM25 + vector search, top 5"
-storage: []                   # e.g. ["LanceDB"] or ["JSON files"]
+llm_models: [openai/gpt-oss-20b via Groq]                # provider, model and purpose, e.g. ["OpenAI gpt-x (solutions)"]. Use ["none"] if no LLM is used.
+embedding_model: "None"           # e.g. "bge-small-en". Use "none" if none is used.
+retrieval: "BM25 top 5"                 # one line, e.g. "BM25 + vector search, top 5"
+storage: [JSON files]                   # e.g. ["LanceDB"] or ["JSON files"]
 extensions_built: []          # optional extras built, from: mcp, graphrag, smarter_retrieval, better_testing, safety, cost_speed
 avg_cost_usd_per_ticket: 0.0  # must equal the value in metrics.json
 p95_latency_seconds: 0.0      # 95% of tickets complete within this many seconds
