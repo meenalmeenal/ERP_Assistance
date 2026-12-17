@@ -18,6 +18,18 @@ I built a dependency free ERP ticket assistant using BM25 retrieval deterministi
 ## 2. Architecture
 ```mermaid
 flowchart TD
+  T["New Ticket"] --> R["BM25 + Module Note Injection"]
+  R --> A["LLM Triage (public data only)"]
+  A --> G["Deterministic Rules + Confidence"]
+  G -->|solvable=false| M["visibility: manual"]
+  G -->|tech=false| D["visibility: direct"]
+  G -->|tech=true| DF["LLM DevFix (private data)"]
+  DF --> TR["visibility: technical_restricted"]
+  M --> V["access.view allow list"]
+  D --> V
+  TR --> V
+```
+flowchart TD
   T["New Ticket"] --> P["Mask Personal Data"]
   P --> R["Keyword Search and Module Notes"]
   R --> A["First AI Step (Public Data Only)"]
