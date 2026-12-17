@@ -1,13 +1,13 @@
 ---
 candidate_name: "Meenal"
-github_repo: ""
-llm_models: [openai/gpt-oss-20b via Groq]                # provider, model and purpose, e.g. ["OpenAI gpt-x (solutions)"]. Use ["none"] if no LLM is used.
+github_repo: "https://github.com/meenalmeenal/ERP_Assistance/tree/main"
+llm_models: [Groq openai/gpt-oss-20b (triage, solutions, dev fixes)]                # provider, model and purpose, e.g. ["OpenAI gpt-x (solutions)"]. Use ["none"] if no LLM is used.
 embedding_model: "None"           # e.g. "bge-small-en". Use "none" if none is used.
-retrieval: "BM25 top 5"                 # one line, e.g. "BM25 + vector search, top 5"
+retrieval: "BM25 top 5 + error code boost + module note injection"                 # one line, e.g. "BM25 + vector search, top 5"
 storage: [JSON files]                   # e.g. ["LanceDB"] or ["JSON files"]
 extensions_built: []          # optional extras built, from: mcp, graphrag, smarter_retrieval, better_testing, safety, cost_speed
-avg_cost_usd_per_ticket: 0.0  # must equal the value in metrics.json
-p95_latency_seconds: 0.0      # 95% of tickets complete within this many seconds
+avg_cost_usd_per_ticket:0.0003 # must equal the value in metrics.json
+p95_latency_seconds: 1.507      # 95% of tickets complete within this many seconds
 ---
 
 <!-- WRITE THIS REPORT YOURSELF. Do not use ChatGPT, Claude or any other AI tool to write, rewrite or edit it.
