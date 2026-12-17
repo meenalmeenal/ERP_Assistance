@@ -6,7 +6,7 @@ embedding_model: "None"           # e.g. "bge-small-en". Use "none" if none is u
 retrieval: "BM25 top 5 + error code boost + module note injection"                 # one line, e.g. "BM25 + vector search, top 5"
 storage: [JSON files]                   # e.g. ["LanceDB"] or ["JSON files"]
 extensions_built: []          # optional extras built, from: mcp, graphrag, smarter_retrieval, better_testing, safety, cost_speed
-avg_cost_usd_per_ticket:0.0003 # must equal the value in metrics.json
+avg_cost_usd_per_ticket: 0.0003 # must equal the value in metrics.json
 p95_latency_seconds: 1.507      # 95% of tickets complete within this many seconds
 ---
 
