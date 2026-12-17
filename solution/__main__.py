@@ -37,7 +37,7 @@ def main():
                     fout.flush()
         else:
             items = json.loads(Path(a.gold).read_text(encoding="utf-8"))
-            preds = [pipeline.predict(x["input"], index) for x in items]
+            preds = [(__import__("time").sleep(20), pipeline.predict(x["input"], index))[1] for x in items]
             failed = sum(p["telemetry"]["input_tokens"] == 0 for p in preds)
             if failed:
                 sys.exit(f"{failed} tickets failed (see warnings); metrics not written.")
