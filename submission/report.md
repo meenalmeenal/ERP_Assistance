@@ -32,8 +32,17 @@ p95_latency_seconds: 1.507      # 95% of tickets complete within this many secon
      Then, in numbered steps, follow ONE ticket from practice_tickets.json (name its ID) through your system.
      State in one line why you chose this flow over a simpler one. -->
 ```mermaid
-flowchart LR
-  A[New ticket] --> B[...]
+flowchart TD
+  T["New Ticket"] --> R["BM25 + Module Note Injection"]
+  R --> A["LLM Triage (public data only)"]
+  A --> G["Deterministic Rules + Confidence"]
+  G -->|solvable=false| M["visibility: manual"]
+  G -->|tech=false| D["visibility: direct"]
+  G -->|tech=true| DF["LLM DevFix (private data)"]
+  DF --> TR["visibility: technical_restricted"]
+  M --> V["access.view allow list"]
+  D --> V
+  TR --> V
 ```
 
 ## 3. How it decides
