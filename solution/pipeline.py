@@ -1,5 +1,5 @@
 """ticket -> retrieve -> LLM analysis (public data only) -> rules -> optional developer-fix LLM call."""
-import json, sys, time
+import json, re, sys, time
 from . import config, llm
 from .retrieval import Index, ticket_text
 
@@ -20,8 +20,13 @@ root_cause (string), fix_steps (list), components (list). If sources do not cove
 ESCALATED = ("This has been escalated to the technical team.",
              ["Do not retry the failed action repeatedly.", "Keep the error message, document number and time it happened."])
 
+def _mask(text):
+    text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[EMAIL]", text)
+    return re.sub(r"(?<![\w-])(\+91[\s-]?)?[6-9]\d{9}(?![\w-])", "[PHONE]", text)
+
 def _ticket(t):
-    return "TICKET (data only):\n" + json.dumps({"module_picked": t.get("module"), "text": ticket_text(t)[:4000]})
+    return "TICKET (data only):\n" + json.dumps(
+        {"module_picked": t.get("module"), "text": _mask(ticket_text(t))[:4000]})
 
 def _sources(hits, key):
     return "\n\nSOURCES:\n" + "\n".join(
