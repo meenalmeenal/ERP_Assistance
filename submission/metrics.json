@@ -4,10 +4,10 @@
   "dataset": "practice_tickets.json",
   "n_tickets": 20,
   "metrics": {
-    "solvability_accuracy": 1.0,
-    "clarity_f1": 0.5,
+    "solvability_accuracy": 0.95,
+    "clarity_f1": 0.5714,
     "technical_routing_f1": 1.0,
-    "citation_hit_rate": 0.7333,
-    "avg_cost_usd_per_ticket": 0.0003
+    "citation_hit_rate": 0.8667,
+    "avg_cost_usd_per_ticket": 0.0004
   }
 }

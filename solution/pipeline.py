@@ -31,7 +31,7 @@ def _ticket(t):
 def _sources(hits, key):
     return "\n\nSOURCES:\n" + "\n".join(
         f"[{d['id']}] handled_by={'developer' if d['developer'] else 'support'} "
-        f"{d['problem']} {(d[key] or d['public'])[:900]}" for _, d in hits)
+        f"{d['problem']} {(d[key] or d['public'])[:900 if d['type']=='ticket' else 3000]}" for _, d in hits)
 
 def analyse(t, index):
     start, used = time.time(), [0, 0]
