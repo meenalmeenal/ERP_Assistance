@@ -13,7 +13,7 @@ p95_latency_seconds: 1.78
 # Report
 
 ## 1. Summary
-I built a dependency free ERP ticket assistant using BM25 retrieval,deterministic regex rules with Groq as the LLM. Its strongest aspect is would be it's reliablity witha lightweight LLM because of citation grounding,evidence based confidence and PII masking for privacy,and developer fix isolation without any external package.
+built a dependency free ERP ticket assistant that uses BM25 for retrieval,deterministic regex rules with Groq as the LLM. Its strongest aspect is would be it's reliablity witha lightweight LLM because of citation grounding,evidence based confidence and PII masking for privacy,and developer fix isolation without any external package.
 
 ## 2. Architecture
 ```mermaid
@@ -30,33 +30,33 @@ flowchart TD
   TR --> V
 ```
 
-Following ticket T-20003 (two order numbers from one save, submitted under finance):
-1. Personally Identifiable Information are masked before calling the AI, search matches save, browser, and 9.2.6 to find T-10043 and loads finance note.
-2. The first AI step sees only public text (the private fix is hidden). It sets the module to sales, marks it solvable, requests a developer, and cites T-10043.
-3. Python rules set confidence from the match scorecitation presence and clarity, replace the public reply with a safe escalation message, and call a second AI step with the private fix from T-10043.
-4. The view command shows the technical fix only to the assigned developer.
+After ticket T-20003 (two order numbers on one save, submitted under finance):
+1. PII is masked before calling AI, matching save, browser, 9.2.6 finds T-10043 loads finance note.
+2. First AI step sees only public text (the private fix was hidden), sets the module to sales, marks the issue solvable, requests a developer and mentions T-10043.
+3. Python rules sets confidence based on match score, the presence and clarity of citation, replaces the public reply with a safe escalation message, and calls a second AI step using the private fix from T-10043.
+4. View command only shows the technical fix to the developer.
 
-Chose this two step split over one AI call so private fixes cannot enter the public step.
+This is done in two separate steps instead of one AI call to prevent private fixes from being shared in the public step.
 
 ## 3. How it decides
-- Can AI handle it (R1): The AI marks support issues as solvable, even when the knowledge base lacks an answer. Training, new features, reports, pricing, licences, or hardware requests go to a person. Any runtime error also falls back to a person.
-- Is the ticket clear (R2): The AI marks a ticket unclear if it is vague, says a needed sample or detail is unavailable, or fits multiple causes equally, ignoring missing document numbers. Unclear tickets list missing items, suggest a rewrite, cap confidence at 0.4, and ask for those details first.
-- Does it need a developer (R4): A developer is needed if the AI sees a crash, stuck job, corruption, or bug, or if a strongly matching cited past ticket (score at least 0.7) was resolved by a developer. Non solvable tickets never go to a developer.
-- Who sees what (R5): Privacy is enforced in Python at four layers, never by prompts alone. Incoming emails, phones are masked before leaving to the model. Indexing strips developer fixes and technical note lines (database, SQL, patches, restarts) from public data so the first AI step never sees them. For developer tickets, Python replaces the public answer with a fixed escalation message. Finally, the view step reveals the technical fix only when role is developer and user matches the assigned developer, ignoring ticket text.
+- Can AI handle it (R1): AI can mark an issue as something that can be resolved, even if the knowledge base doesn't have an appropriate support response. Any ticket that deals with training, features, reports, pricing, licences, or hardware needs to be escalated. If something happens at runtime or an error occurs, the ticket will always be escalated to a person.
+- Is the ticket clear (R2): If the ticket is vague or requires something else and you have no documentation numbers available, the AI can say this ticket is unclear. AI will list any missing items in the ticket and also provide a suggestion to rewrite it or request further details first.
+- Does a developer get involved (R4): A developer is involved if the AI encounters a crash, stuck process, corruption, or error, or if a relevant bug is associated with at least a 0.7 match with the current bug, and was resolved by a developer. Non resolvable tickets never get sent to a developer.
+- Who sees what (R5): Privacy in layered in 4 steps. PII masking helps before giving it to AI. For indexing all the developer fixes are stripped out from public records such that the AI step one does not get this info. When the developers see a developer bug, it is masked from the AI by presenting a fixed escalation to the ticket. At viewing stage only develpoers can see bugs if assigned independent of ticket text
 
 ## 4. Finding the right sources
-All 60 past tickets and 5 module notes are stored in a local JSON index and searched using BM25 keyword scoring without common stop words. The search returns the top 5 matches and adds a 0.5 score boost (capped at 1.0) whenever an error code in the ticket matches a stored document. Because short tickets can outrank longer notes, the system also adds the module notes for both the portal-selected module and the top search hit's module. Returned citations are filtered to retrieved IDs only, and the top past ticket is automatically added if its score is at least 0.35.
+I maintain all of the 60 previous tickets and 5 module notes in a local JSON index, and use BM25 to perform searches of these with keyword scores, excluding common stop words.  The search results are the top 5 results and any matching error code in the ticket compared to an error code in a stored document will give that document an additional boost of 0.5 (maximum 1.0).  I also include the module notes for the portal selected module, and the top search results module note.  The search results will only have the citations for the retrieved IDs, unless the top past ticket score is higher than 0.35.
 
-Chose BM25 with an error code boost and module injection over plain substring matching or vector embeddings because exact error codes drive ERP lookups and JSON files keep setup instant with no dependencies.
+I chose BM25 and error code boosts and injection of module information, instead of simple substring searches or embeddings.
 
 ## 5. Techniques and why
 | Technique | Simpler option | Why I chose it | Evidence |
 | --- | --- | --- | --- |
-| Public/private index split, PII masking, and allow-list viewer | Prompt only redaction | Masks personal details before API calls and blocks developer fixes from public AI steps or non assigned viewers | T-20003 ; unseen emails, phones masked |
-| BM25 search with 0.5 error code boost | Plain substring search | Ranks exact error codes above general word overlap | T-20001 cited T-10029, T-20014 cited T-10049 |
-| Inject portal and top hit module notes | Top 5 search results only | Keeps module guidance visible even when short tickets score higher | T-20006 cited MOD-FINANCE, T-20010 cited MOD-HR_PAYROLL |
-| Evidence based confidence formula | AI self reported confidence | Ties the score to retrieval strength, citations, and clarity | T-20018 capped at 0.2 with no citations |
-| History override at 0.7 match score | AI only developer routing | Prevents missed escalations when matching past tickets needed a developer | 1.0 technical routing F1 across 20 tickets |
+| Public/private index split, PII masking, and allow-list viewer | Prompt only redaction | Masks personally identifiable information before llm calls and blocks developer fixes to be viewed by unauthorized people | T-20003 : unseen emails, phones masked |
+| BM25 search with 0.5 error code boost | Plain substring search | exact error codes are ranked above general words | T-20001 cited T-10029, T-20014 cited T-10049 |
+| Inject portal and top hit module notes | Top 5 search results only | Even if short tickets scroe higher it keeps model guidance relevant | T-20006 cited MOD-FINANCE, T-20010 cited MOD-HR_PAYROLL |
+| Evidence based confidence formula | AI self reported confidence | makes the retrical strnghth citations and clarity worke together to score | T-20018 capped at 0.2 with no citations |
+| History override at 0.7 match score | AI only developer routing | makes sure no escalation is missed while matching past tickets if they need a developer | 1.0 technical routing F1 across 20 tickets |
 
 ## 6. Results
 | Metric | Value on practice_tickets |
@@ -73,7 +73,7 @@ Three practice tickets the system got wrong:
 3. T-20003 (clarity): Correctly cited T-10043 but marked unclear instead of clear even though it gives the action symptom and version, the AI still asked for missing details.FIX: in ANALYSE so tickets with a specific symptom and version aren't marked unclear just for lacking an error code
 
 ## 7. Limitations and next steps
-Limitations: BM25 missed tickets that use diffrent terms from the KB(citation hit rate 0.8667),Clarity struggles whrn tickets lack an error code or KB match(clarity f1 0.5714) , Past tickets are truncated at 900 chars,Evaluation sleeps 20 seconds per ticket for groq free tier (excluded from 1.78 p95 latency)
+Limitations: BM25 missed tickets that use diffrent terms from the KB(citation hit rate 0.8667),Clarity struggles whrn tickets lack an error code or KB match(clarity f1 0.5714) , Past tickets are truncated at 900 chars,Evaluation sleeps 20 seconds per ticket for groq free tier (excluded from 1.78 p95 latency),results vary slightly between LLM runs.
 
 Next week: I would add hybrid keyword plus embedding search, send past tickets without 900 char truncation, add simple missing-detail phrase checks, and test against adversarial prompt injections.
 
